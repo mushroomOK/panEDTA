@@ -161,11 +161,25 @@ while IFS= read -r i; do
 	fi
 	
 	# make softlink to cds
-	cds_ind_file=`realpath $cds_ind_file`
-	cds_ind=`basename $cds_ind_file 2>/dev/null` 
-	if [ "$cds_ind" != '' ]; then
-		if [ ! -s $cds_ind ]; then
-			ln -s $cds_ind_file $cds_ind 2>/dev/null
+	cds_ind_file=$(echo "$i" | awk '{print $2}')
+	cds_ind=$(basename "$cds_ind_file" 2>/dev/null)
+
+	if [ "$cds_ind" != "" ]; then
+		if [ ! -e "$cds_ind" ]; then
+			if [ -e "$cds_ind_file" ]; then
+				cds_ind_file=$(realpath "$cds_ind_file")
+				ln -s "$cds_ind_file" "$cds_ind"
+				echo "Created symlink: $cds_ind -> $cds_ind_file"
+			else
+				echo "ERROR: source file $cds_ind_file does not exist!"
+				exit 1
+			fi
+			else
+				echo "Note: $cds_ind already exists. Skipping symlink creation."
+		fi
+		if [ ! -s "$cds_ind" ]; then
+    		echo "ERROR: $cds_ind is empty or broken link."
+    		exit 1
 		fi
 	fi
 
